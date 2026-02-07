@@ -1,0 +1,50 @@
+# 0. Simple web stack
+
+## Description of the infrastructure
+
+A user wants to access the website **www.foobar.com** from their browser.
+
+1. The user types **www.foobar.com** in the browser.
+2. The browser asks the **DNS** system for the IP address of `www.foobar.com`.
+3. DNS returns the IP address **8.8.8.8**.
+4. The browser sends an **HTTP request** to the server with IP `8.8.8.8`.
+5. The request arrives at the **web server (Nginx)**.
+6. Nginx forwards the request to the **application server**.
+7. The application server processes the logic and may query the **MySQL database**.
+8. The database returns the data.
+9. The application server sends the response back to Nginx.
+10. Nginx sends the final **HTTP response** to the user’s browser.
+
+## Explanation of each component
+
+### What is a server
+A server is a computer that provides services to other computers (clients) over a network.
+
+### What is the role of the domain name
+The domain name translates a human-readable name (foobar.com) into an IP address that computers can understand.
+
+### What type of DNS record is www
+`www` is an **A record**, which maps a domain name to an IPv4 address.
+
+### What is the role of the web server
+The web server (Nginx) handles HTTP requests, serves static files, and forwards dynamic requests to the application server.
+
+### What is the role of the application server
+The application server executes the business logic of the application and generates dynamic content.
+
+### What is the role of the database
+The database (MySQL) stores and manages persistent data used by the application.
+
+### What is the server using to communicate with the user
+The server communicates with the user using the **HTTP/HTTPS protocol over TCP/IP**.
+
+## Issues with this infrastructure
+
+### Single Point of Failure (SPOF)
+There is only one server. If it goes down, the entire website becomes unavailable.
+
+### Downtime during maintenance
+When deploying new code or restarting services, the website will be temporarily unavailable.
+
+### Cannot scale
+This infrastructure cannot handle a large amount of traffic because all components are on a single server.
