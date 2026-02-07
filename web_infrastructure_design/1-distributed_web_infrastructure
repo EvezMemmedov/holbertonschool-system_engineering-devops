@@ -1,0 +1,23 @@
+                +-----------------+
+                |   DNS resolves  |
+                | www.foobar.com  |
+                +--------+--------+
+                         |
+                         v
+                +-----------------+
+                |  Load Balancer  | (HAProxy)
+                +--------+--------+
+                   |          |
+         Round Robin|          |Round Robin
+                   v          v
+          +--------+--+  +----+--------+
+          | Server 1  |  | Server 2   |
+          |-----------|  |------------|
+          | Nginx     |  | Nginx      |
+          | App srv   |  | App srv    |
+          | Code base |  | Code base  |
+          | MySQL DB  |  | MySQL DB   |
+          +-----------+  +------------+
+           |                |
+           v                v
+     Primary DB (writes)  Replica DB (reads)

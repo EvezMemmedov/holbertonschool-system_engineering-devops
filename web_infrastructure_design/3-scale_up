@@ -1,0 +1,56 @@
+# 3. Scale-Up Web Infrastructure
+
+## Infrastructure Overview
+
+We are scaling up the previous web stack by **adding one server** and separating components into their own dedicated servers.
+
+### Components:
+
+1. **Two Load Balancers (HAProxy) in a cluster**
+
+   * Distributes traffic between backend servers.
+   * Provides high availability (Active-Active or Active-Passive).
+
+2. **Three backend servers**, each dedicated to a specific component:
+
+   * **Web server server**: Nginx serving static content.
+   * **Application server server**: Executes application code.
+   * **Database server**: MySQL database for storage.
+
+3. **Additional server**: For scaling, redundancy, or hosting extra services.
+
+---
+
+## Flow of a request
+
+1. User types **[www.foobar.com](http://www.foobar.com)** in their browser.
+2. DNS resolves the domain to one of the **load balancer IPs**.
+3. Load balancer receives the request and forwards it to the **web server**.
+4. Web server serves static content or forwards dynamic requests to the **application server**.
+5. Application server queries the **database server** if needed.
+6. Response flows back through the web server → load balancer → user.
+
+---
+
+## Purpose of Each Component
+
+| Element            | Purpose                                                  |
+| ------------------ | -------------------------------------------------------- |
+| Load Balancers     | Distribute traffic, improve availability, cluster for HA |
+| Web server         | Handles static content, forwards dynamic requests        |
+| Application server | Executes business logic, handles dynamic requests        |
+| Database server    | Stores and manages application data                      |
+| Additional server  | Provides scaling, redundancy, or extra functionality     |
+
+---
+
+## Key Points / Notes
+
+* Splitting components into dedicated servers allows **better resource allocation** and **easier scaling**.
+* Load balancer cluster ensures **high availability**.
+* Each element is added to handle **specific traffic or tasks** to avoid overloading a single server.
+* Flow and structure make the infrastructure more modular and maintainable.
+
+---
+
+This setup demonstrates the difference between **web servers** (serve static content, handle HTTP requests) and **application servers** (execute application logic, process dynamic data).

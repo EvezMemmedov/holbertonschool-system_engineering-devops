@@ -1,0 +1,143 @@
+# 2. Secured and Monitored Three-Server Web Stack
+
+## Infrastructure Overview
+
+We have a web infrastructure that hosts **[www.foobar.com](http://www.foobar.com)** with three backend servers, a load balancer, firewalls, SSL encryption, and monitoring agents.
+
+### Components:
+
+1. **Load Balancer (HAProxy)**
+
+   * Receives all user traffic.
+   * Distributes requests to backend servers.
+   * Can use **Round Robin** or **Least Connections**.
+
+2. **Three backend servers**, each containing:
+
+   * Web server (Nginx)
+   * Application server
+   * Application files (code base)
+   * MySQL database
+
+3. **Firewalls (3)**: one for each server.
+
+4. **SSL Certificate** for HTTPS.
+
+5. **Monitoring agents (3)** to collect metrics and logs.
+
+---
+
+## Request Flow
+
+1. User types **[https://www.foobar.com](https://www.foobar.com)** in the browser.
+2. DNS resolves the domain to the **load balancer IP**.
+3. HTTPS connection is established (TLS handshake).
+4. Request passes through the **load balancer firewall**.
+5. HAProxy forwards the request to one of the three backend servers.
+6. Server firewall filters the traffic.
+7. Nginx receives the request and forwards dynamic requests to the application server.
+8. Application server queries the database:
+
+   * Writes go to Primary DB
+   * Reads can go to Replica DB
+9. Response goes back through Nginx → load balancer → user.
+10. Monitoring agents collect metrics and send to a centralized monitoring service.
+
+---
+
+## Purpose of Each Component
+
+| Element               | Purpose                                                       |
+| --------------------- | ------------------------------------------------------------- |
+| Firewall (3)          | Protect servers from unauthorized access and attacks          |
+| SSL certificate       | Encrypts traffic to ensure privacy and authenticity           |
+| Monitoring agents     | Collect performance and log metrics, send alerts              |
+| Load balancer         | Distributes traffic, prevents overload, improves availability |
+| Extra backend servers | Redundancy and load distribution                              |
+
+---
+
+## Firewalls
+
+* Allow only necessary ports: 80 (optional), 443, 3306 (internal), SSH (restricted)
+* Protect servers from external attacks.
+
+## HTTPS / SSL
+
+* Traffic is encrypted using SSL/TLS.
+* Browser shows a secure lock icon.
+* Prevents eavesdropping and tampering.
+* **Note:** If SSL is terminated at the load balancer, internal traffic is unencrypted.
+
+## Monitoring
+
+* Each server runs a monitoring agent (Sumologic, Datadog, Prometheus).
+* Metrics collected:
+
+  * CPU, memory, disk usage
+  * Web server QPS, errors, latency
+  * Application logs
+* Data is sent to a centralized service for alerting and dashboards.
+
+**To monitor Nginx QPS:**
+
+* Use stub_status module or parse access logs.
+
+---
+
+## Issues / Weaknesses
+
+1. **SSL termination at load balancer:**
+
+   * Traffic to backend is unencrypted, risk if network is untrusted.
+   * Solution: end-to-end SSL.
+
+2. **Single writable MySQL server:**
+
+   * Primary DB is SPOF for writes.
+   * If it fails, write operations stop.
+   * Solution: Master-Master replication or clustering.
+
+3. **Servers with all components:**
+
+   * Each server has web, app, and DB → resource contention.
+   * Scaling a single layer (DB, web, app) is difficult.
+
+---
+
+## Whiteboard Diagram (ASCII)
+
+```
+User
+  |
+  v
+DNS resolves www.foobar.com
+  |
+  v
++-----------------+
+|  Load Balancer  | (HAProxy, terminates SSL)
++-----------------+
+         |
+  Round Robin / Least Connections
+   |      |       |
+   v      v       v
++----+  +----+  +----+
+|F/W |  |F/W |  |F/W |
+|Nginx| |Nginx| |Nginx|
+|App  | |App  | |App  |
+|DB   | |DB   | |DB   |
++----+  +----+  +----+
+   |       |       |
+   v       v       v
+Monitoring Agents send metrics to centralized service
+```
+
+---
+
+## Key Points
+
+* Flow: User → DNS → Load Balancer → Firewall → Web/App → DB → back to user
+* Security: Firewalls + HTTPS encryption
+* Monitoring: Collect metrics/logs, alerts on performance issues
+* Scaling: Load balancer distributes traffic, but backend DBs may still create contention
+* Weaknesses: SSL termination, single writable DB, co-located components

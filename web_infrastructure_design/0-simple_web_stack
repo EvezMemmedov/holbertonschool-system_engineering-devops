@@ -48,3 +48,18 @@ When deploying new code or restarting services, the website will be temporarily 
 
 ### Cannot scale
 This infrastructure cannot handle a large amount of traffic because all components are on a single server.
+
+User
+  |
+  |  HTTP
+  v
+DNS ----> 8.8.8.8
+           |
+           v
+        Nginx (Web Server)
+           |
+           v
+     Application Server
+           |
+           v
+       MySQL Database
